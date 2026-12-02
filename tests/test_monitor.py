@@ -6,6 +6,8 @@ from dataclasses import dataclass, field
 
 import pandas as pd
 
+from moomoo import TrdEnv
+
 from moomoo_bot.config import Settings
 from moomoo_bot.state import EquitySnapshot, PersistentRiskState
 
@@ -56,6 +58,7 @@ class FakeQuoteClient:
 
 @dataclass
 class FakeTradeClient:
+    trd_env: TrdEnv = TrdEnv.SIMULATE
     submit_order_calls: int = 0
     account_value: float = 100_000.0
     buying_power: float | None = None
