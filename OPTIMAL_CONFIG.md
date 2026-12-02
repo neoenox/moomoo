@@ -65,6 +65,7 @@ rebalance_days = 21
 MOOMOO_BOT_OPEND_HOST=127.0.0.1
 MOOMOO_BOT_OPEND_PORT=11111
 MOOMOO_BOT_EXECUTION_MODE=paper
+# Legacy compatibility setting; does not enable REAL broker orders.
 MOOMOO_BOT_ALLOW_LIVE_TRADING=false
 MOOMOO_BOT_SYMBOLS=US.AAPL,US.MSFT,US.NVDA,US.AMZN,US.META,US.GOOGL,US.AVGO,US.ORCL,US.AMD,US.TSLA,US.LLY,US.COST,US.JPM,US.V,US.HD
 MOOMOO_BOT_BENCHMARK_SYMBOL=US.VT
@@ -117,27 +118,15 @@ python run_backtest_analysis.py
    MOOMOO_BOT_DAILY_LOSS_LIMIT_PCT=0.05  # 日次損失制限 5%
    ```
 
-### ステップ
+### Live trading is disabled
 
-1. **モード変更**
-   ```bash
-   MOOMOO_BOT_EXECUTION_MODE=live
-   ```
+このプロジェクトではREAL broker order submissionをサポートしていません。CLIの `live-trade` は常に拒否し、library APIも `TrdEnv.REAL` を拒否します。
 
-2. **実稼働許可**
-   ```bash
-   MOOMOO_BOT_ALLOW_LIVE_TRADING=true
-   ```
+- `MOOMOO_BOT_EXECUTION_MODE=live` は状態DBの名前空間を分けるための設定であり、REAL注文を許可しません。
+- `MOOMOO_BOT_ALLOW_LIVE_TRADING` は後方互換用のlegacy settingで、注文可否に影響しません。
+- `MOOMOO_BOT_LIVE_MAX_POSITION_WEIGHT` はプロファイル値であり、REAL注文を有効化しません。
 
-3. **ポジションサイズ制限**
-   ```bash
-   MOOMOO_BOT_LIVE_MAX_POSITION_WEIGHT=0.35  # 単一銘柄最大35%
-   ```
-
-4. **実稼働実行 (確認必須)**
-   ```bash
-   python -m moomoo_bot live-trade --confirm-live-trading
-   ```
+REAL注文を実行する手順・確認コマンドはありません。ペーパートレードはローカル `PaperSimulator` を使用してください。
 
 ## パラメータ最適化のヒント
 

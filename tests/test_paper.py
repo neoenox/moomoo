@@ -5,12 +5,30 @@ from unittest.mock import MagicMock
 import pandas as pd
 import pytest
 
-from moomoo import Session, TrdSide
+from moomoo import Session, TrdEnv, TrdSide
 
 from moomoo_bot.broker.paper import MoomooPaperTradeClient
 from moomoo_bot.paper import PaperOrderInstruction
 from moomoo_bot.paper import build_paper_plan, build_paper_rebalance_orders
 from moomoo_bot.strategy.base import TradeDecision
+
+
+def test_moomoo_paper_trade_client_rejects_real_before_opening_context(monkeypatch):
+    context_created = False
+
+    def unexpected_context(**kwargs):
+        nonlocal context_created
+        context_created = True
+        raise AssertionError("REAL environment must be rejected before OpenD")
+
+    monkeypatch.setattr(
+        "moomoo_bot.broker.paper.OpenSecTradeContext", unexpected_context
+    )
+
+    with pytest.raises(ValueError, match="REAL orders are disabled"):
+        MoomooPaperTradeClient(trd_env=TrdEnv.REAL)
+
+    assert context_created is False
 
 
 def test_build_paper_plan_sizes_fractional_orders_and_skips_small_allocations() -> None:

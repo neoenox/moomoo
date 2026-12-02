@@ -1,6 +1,6 @@
 """Moomoo paper trade client module.
 
-Purpose: Wrapper for Moomoo paper/live trading via OpenSecTradeContext.
+Purpose: Wrapper for Moomoo SIMULATE trading via OpenSecTradeContext; REAL is rejected.
 Related: broker/__init__.py, paper.py.
 """
 
@@ -59,6 +59,10 @@ class MoomooPaperTradeClient:
     trade_context: OpenSecTradeContext | None = None
 
     def __post_init__(self) -> None:
+        if self.trd_env != TrdEnv.SIMULATE:
+            raise ValueError(
+                "MoomooPaperTradeClient only supports SIMULATE; REAL orders are disabled."
+            )
         if self.trade_context is None:
             self.trade_context = OpenSecTradeContext(
                 filter_trdmarket=TrdMarket.US, host=self.host, port=self.port
