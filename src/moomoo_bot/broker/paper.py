@@ -1,6 +1,6 @@
 """Moomoo paper trade client module.
 
-Purpose: Wrapper for Moomoo paper/live trading via OpenSecTradeContext.
+Purpose: Wrapper for Moomoo SIMULATE trading via OpenSecTradeContext; REAL is rejected.
 Related: broker/__init__.py, paper.py.
 """
 
