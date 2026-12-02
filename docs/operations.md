@@ -36,4 +36,4 @@
 - Confirm account value and market state before the first order.
 - Keep secrets out of source control and environment files.
 - Create `~/.moomoo_bot/KILL_SWITCH` to force an emergency stop, and remove it only after you have reviewed the cause.
-- Back up or prune the resolved state DB shown by `moomoo-bot status` during long-running paper/live operation if you want to keep the history small.
+- Back up or prune the resolved state DB shown by `moomoo-bot status` during long-running local paper simulation or read-only state reporting if you want to keep the history small.
