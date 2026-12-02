@@ -1,7 +1,7 @@
 # Spec: Moomoo US Stock CUI Bot
 
 ## Objective
-Build a command-line trading bot that connects to Moomoo OpenD, runs US-stock strategies, and starts in paper trading mode. The first version should support strategy research and backtesting against a broad-market benchmark such as VT or ACWI, then paper-trade execution. Live trading is a later toggle, not the default.
+Build a command-line trading bot for US-stock strategy research, backtesting, and local-only paper simulation. Broker REAL order submission is intentionally disabled; live trading is out of scope for this project.
 
 ## Assumptions I'm Making
 1. v1 is paper-trading-first.
@@ -32,7 +32,7 @@ Build a command-line trading bot that connects to Moomoo OpenD, runs US-stock st
 - Test: `pytest`
 
 Planned next increment:
-- Live order routing behind an explicit live-mode flag and confirmation gate after paper-trade is exercised
+- No live order routing. The CLI and library must reject TrdEnv.REAL before broker initialization.
 
 ## Research Outcome
 - The current cost-aware robustness leader is a monthly long-only momentum rotation using liquid US large-cap stocks.
@@ -74,14 +74,14 @@ class TradeSignal:
 
 ## Boundaries
 - Always: validate configuration, keep secrets out of source control, default to paper trading, and log every order decision.
-- Ask first: enabling live trading by default, changing broker credentials handling, or adding new external integrations.
-- Never: commit secrets, claim a strategy guarantees returns, or send live orders without an explicit live-trading flag.
+- Ask first: changing the project-wide prohibition on REAL broker orders, changing broker credentials handling, or adding new external integrations.
+- Never: commit secrets, claim a strategy guarantees returns, or submit REAL broker orders. Live order submission is disabled.
 
 ## Success Criteria
 - The CLI starts and shows help.
 - The app can load configuration from environment variables.
 - A backtest path exists for comparing strategy results with a benchmark.
-- Paper-trading execution path is implemented before live trading.
+- Local PaperSimulator is the supported paper-trading path; live trading remains disabled and out of scope.
 - Strategy modules are swappable without changing the broker layer.
 
 ## Open Questions
