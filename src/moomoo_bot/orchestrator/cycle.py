@@ -304,11 +304,13 @@ def execute_trading_cycle(
         raise ValueError(
             "REAL broker order submission is disabled; use the local simulator."
         )
-    if (
-        trade_client is not None
-        and getattr(trade_client, "trd_env", TrdEnv.SIMULATE) != TrdEnv.SIMULATE
-    ):
-        raise ValueError("REAL broker trade clients are disabled.")
+    if trade_client is not None:
+        client_trade_env = getattr(trade_client, "trd_env", None)
+        if client_trade_env != TrdEnv.SIMULATE:
+            raise ValueError(
+                "Injected trade clients must explicitly declare SIMULATE; "
+                "REAL or unknown broker environments are disabled."
+            )
 
     MoomooOpenDClient = _orch_module.MoomooOpenDClient
     MoomooPaperTradeClient = _orch_module.MoomooPaperTradeClient
