@@ -54,9 +54,7 @@ def test_run_one_shot_trade_uses_injected_clients_and_strategy() -> None:
     assert trade_client.submit_order_calls == 1
 
 
-def test_run_one_shot_trade_uses_settings_execution_mode_for_default_state_store(
-    monkeypatch,
-) -> None:
+def test_run_one_shot_trade_rejects_real_environment_before_broker_activity() -> None:
     settings = Settings(
         symbols="US.AAPL",
         benchmark_symbol="US.VT",
@@ -66,34 +64,57 @@ def test_run_one_shot_trade_uses_settings_execution_mode_for_default_state_store
         initial_capital=100_000.0,
     )
     quote_client = FakeQuoteClient()
-    trade_client = FakeTradeClient()
+    trade_client = FakeTradeClient(trd_env=TrdEnv.SIMULATE)
     strategy = FakeStrategy()
-    captured: dict[str, object] = {}
 
-    class CapturingStateStore(FakeStateStore):
-        def __init__(self, db_path=None, execution_mode=None):
-            captured["db_path"] = db_path
-            captured["execution_mode"] = execution_mode
-            super().__init__()
+    with pytest.raises(ValueError, match="REAL broker order submission is disabled"):
+        orchestrator.run_one_shot_trade(
+            settings=settings,
+            trade_env=TrdEnv.REAL,
+            symbols=["US.AAPL"],
+            benchmark_symbol="US.VT",
+            history_days=2200,
+            capital=None,
+            fx_jpy_per_usd=None,
+            minimum_order_value=5.0,
+            quote_client=quote_client,
+            trade_client=trade_client,
+            strategy=strategy,
+        )
 
-    monkeypatch.setattr(orchestrator, "StateStore", CapturingStateStore)
+    assert strategy.decide_calls == 0
+    assert trade_client.submit_order_calls == 0
 
-    orchestrator.run_one_shot_trade(
-        settings=settings,
-        trade_env=TrdEnv.REAL,
-        symbols=["US.AAPL"],
+
+def test_run_one_shot_trade_rejects_injected_real_client_with_simulate_argument() -> None:
+    settings = Settings(
+        symbols="US.AAPL",
         benchmark_symbol="US.VT",
-        history_days=2200,
-        capital=None,
-        fx_jpy_per_usd=None,
-        minimum_order_value=5.0,
-        quote_client=quote_client,
-        trade_client=trade_client,
-        strategy=strategy,
+        execution_mode="paper",
+        capital_currency="USD",
+        initial_capital=100_000.0,
     )
+    quote_client = FakeQuoteClient()
+    trade_client = FakeTradeClient(trd_env=TrdEnv.REAL)
+    strategy = FakeStrategy()
 
-    assert captured["db_path"] is None
-    assert captured["execution_mode"] == "live"
+    with pytest.raises(ValueError, match="REAL broker trade clients are disabled"):
+        orchestrator.run_one_shot_trade(
+            settings=settings,
+            trade_env=TrdEnv.SIMULATE,
+            symbols=["US.AAPL"],
+            benchmark_symbol="US.VT",
+            history_days=2200,
+            capital=None,
+            fx_jpy_per_usd=None,
+            minimum_order_value=5.0,
+            quote_client=quote_client,
+            trade_client=trade_client,
+            strategy=strategy,
+        )
+
+    assert strategy.decide_calls == 0
+    assert trade_client.submit_order_calls == 0
 
 
 def test_run_one_shot_trade_records_orders_and_reconciles_pending_orders() -> None:
