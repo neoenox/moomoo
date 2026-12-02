@@ -13,8 +13,6 @@ from moomoo_bot.paper import build_paper_plan, build_paper_rebalance_orders
 from moomoo_bot.strategy.base import TradeDecision
 
 
-
-
 def test_moomoo_paper_trade_client_rejects_real_before_opening_context(monkeypatch):
     context_created = False
 
@@ -31,7 +29,6 @@ def test_moomoo_paper_trade_client_rejects_real_before_opening_context(monkeypat
         MoomooPaperTradeClient(trd_env=TrdEnv.REAL)
 
     assert context_created is False
-
 
 
 def test_build_paper_plan_sizes_fractional_orders_and_skips_small_allocations() -> None:
