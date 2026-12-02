@@ -117,6 +117,45 @@ def test_run_one_shot_trade_rejects_injected_real_client_with_simulate_argument(
     assert trade_client.submit_order_calls == 0
 
 
+def test_run_one_shot_trade_rejects_injected_client_without_declared_environment() -> None:
+    settings = Settings(
+        symbols="US.AAPL",
+        benchmark_symbol="US.VT",
+        execution_mode="paper",
+        capital_currency="USD",
+        initial_capital=100_000.0,
+    )
+    quote_client = FakeQuoteClient()
+    strategy = FakeStrategy()
+
+    class UnclassifiedTradeClient:
+        submit_order_calls = 0
+
+    trade_client = UnclassifiedTradeClient()
+
+    with pytest.raises(
+        ValueError,
+        match="must explicitly declare SIMULATE",
+    ):
+        orchestrator.run_one_shot_trade(
+            settings=settings,
+            trade_env=TrdEnv.SIMULATE,
+            symbols=["US.AAPL"],
+            benchmark_symbol="US.VT",
+            history_days=2200,
+            capital=None,
+            fx_jpy_per_usd=None,
+            minimum_order_value=5.0,
+            quote_client=quote_client,
+            trade_client=trade_client,
+            strategy=strategy,
+        )
+
+    assert strategy.decide_calls == 0
+    assert quote_client.fetch_price_panel_calls == 0
+    assert trade_client.submit_order_calls == 0
+
+
 def test_run_one_shot_trade_records_orders_and_reconciles_pending_orders() -> None:
     settings = Settings(
         symbols="US.AAPL",
