@@ -12,7 +12,7 @@
 
 **REAL broker order submission is disabled in this project.** The `live-trade` CLI command is a deliberate rejection stub, and the library boundary rejects `TrdEnv.REAL` even when called directly. Do not treat environment variables or a Python API call as a way to enable live orders.
 
-- `MOOMOO_BOT_EXECUTION_MODE=live` only selects the separate live-state database namespace for read-only reporting/state inspection; it does not authorize orders.
+- `MOOMOO_BOT_EXECUTION_MODE=live` selects the separate live-state database namespace. It does not change the broker environment or authorize REAL orders; every trading call must use `TrdEnv.SIMULATE`.
 - `MOOMOO_BOT_ALLOW_LIVE_TRADING` is retained as a legacy compatibility setting and has no effect on order submission.
 - `MOOMOO_BOT_LIVE_MAX_POSITION_WEIGHT` remains a sizing/profile value; it does not enable live trading.
 - Normal trading and automated monitoring use `TrdEnv.SIMULATE` or the local `PaperSimulator`.
